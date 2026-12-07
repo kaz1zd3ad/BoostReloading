@@ -1,0 +1,43 @@
+name: Build Boost Reloading
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'BoostReloading.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Extract project
+        run: |
+          unzip -q BoostReloading.zip -d project
+          PROJECT_DIR=$(find project -name build.gradle -printf '%h\n' | head -n 1)
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Build mod
+        run: gradle -p "$PROJECT_DIR" build
+
+      - name: Upload mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: BoostReloading-1.21.1
+          path: project/**/build/libs/*.jar
+          
